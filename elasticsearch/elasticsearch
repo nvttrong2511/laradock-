@@ -1,0 +1,30 @@
+    elasticsearch:
+      image: thaichihien/elasticsearch-analysis-vietnamese:8.7.0
+      container_name: elasticsearch
+      volumes:
+        - elasticsearch:/usr/share/elasticsearch/data
+      command:
+        - bash
+        - -c
+        - |
+          bin/elasticsearch-plugin install --batch analysis-icu
+          /usr/local/bin/docker-entrypoint.sh eswrapper
+      environment:
+        - cluster.name=laradock-cluster
+        - node.name=laradock-node
+        - discovery.type=single-node
+        - xpack.security.enabled=false
+        - xpack.security.transport.ssl.enabled=false
+        - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+        - action.destructive_requires_name=false
+        - network.host=0.0.0.0
+        - http.host=0.0.0.0
+      ulimits:
+        memlock:
+          soft: -1
+          hard: -1
+      ports:
+        - "9200:9200"
+        - "9300:9300"
+      networks:
+        - backend
